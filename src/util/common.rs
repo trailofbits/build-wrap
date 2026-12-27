@@ -284,7 +284,7 @@ pub use test::assert_readme_contains_code_block;
 #[cfg(test)]
 mod test {
     use anyhow::Result;
-    use std::{env::set_var, fs::read_to_string, path::Path};
+    use std::{env::set_var, fs::read_to_string, iter::once, path::Path};
 
     #[test]
     fn expand_cmd() {
@@ -328,9 +328,9 @@ mod test {
         lines: impl Iterator<Item = impl AsRef<str>>,
         language: Option<&str>,
     ) {
-        let delimited_lines = std::iter::once(format!("```{}", language.unwrap_or_default()))
+        let delimited_lines = once(format!("```{}", language.unwrap_or_default()))
             .chain(lines.map(|s| s.as_ref().to_owned()))
-            .chain(std::iter::once(String::from("```")))
+            .chain(once(String::from("```")))
             .collect::<Vec<_>>();
         let size = delimited_lines.len();
         let readme = read_to_string("README.md").unwrap();
