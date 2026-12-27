@@ -4,11 +4,12 @@ use anyhow::{Context, Result, anyhow, bail, ensure};
 use std::{
     env,
     fs::canonicalize,
-    io::Write,
+    io::{Write, stderr, stdout},
     os::unix::ffi::OsStrExt,
     path::Path,
     process::{Command, Output, Stdio},
-    str::Utf8Error,
+    result,
+    str::{Utf8Error, from_utf8},
     sync::LazyLock,
 };
 
@@ -47,8 +48,8 @@ pub fn exec_forwarding_output(mut command: Command, failure_is_error: bool) -> R
     print!("{}", String::from_utf8_lossy(&output.stdout));
     eprint!("{}", String::from_utf8_lossy(&output.stderr));
 
-    std::io::stdout().flush()?;
-    std::io::stderr().flush()?;
+    stdout().flush()?;
+    stderr().flush()?;
 
     if !output.status.success() {
         if failure_is_error {
@@ -102,12 +103,12 @@ fn exec_sibling(sibling_path_as_str: &str) -> Result<()> {
 }
 
 pub trait ToUtf8 {
-    fn to_utf8(&self) -> std::result::Result<&str, Utf8Error>;
+    fn to_utf8(&self) -> result::Result<&str, Utf8Error>;
 }
 
 impl<T: AsRef<Path>> ToUtf8 for T {
-    fn to_utf8(&self) -> std::result::Result<&str, Utf8Error> {
-        std::str::from_utf8(self.as_ref().as_os_str().as_bytes())
+    fn to_utf8(&self) -> result::Result<&str, Utf8Error> {
+        from_utf8(self.as_ref().as_os_str().as_bytes())
     }
 }
 

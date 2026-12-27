@@ -14,9 +14,11 @@ use std::{
     ffi::{OsStr, OsString},
     fs::{OpenOptions, copy, create_dir, write},
     io::Write,
+    iter::once,
     net::TcpListener,
     path::{Path, PathBuf},
     process::Command,
+    str::from_utf8,
     sync::LazyLock,
 };
 
@@ -135,7 +137,7 @@ pub fn test_case(build_wrap_cmd: Option<&str>, test_case: &TestCase, stderr_expe
         return;
     }
 
-    let stderr_actual = std::str::from_utf8(&output.stderr).unwrap();
+    let stderr_actual = from_utf8(&output.stderr).unwrap();
     assert_data_eq!(stderr_actual, stderr_expected);
 }
 
@@ -175,7 +177,7 @@ fn get_env(command: &Command, needle: impl AsRef<OsStr>) -> Option<&OsStr> {
 
 pub fn prepend_path(path: PathBuf, paths: &OsStr) -> Result<OsString> {
     let paths_split = env::split_paths(&paths);
-    let paths_chained = std::iter::once(path).chain(paths_split);
+    let paths_chained = once(path).chain(paths_split);
     let paths_joined = env::join_paths(paths_chained)?;
     Ok(paths_joined)
 }
